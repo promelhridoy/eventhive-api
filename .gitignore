@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output (TypeScript compiled files)
+dist/
+
+# Environment variables (secrets)
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db
