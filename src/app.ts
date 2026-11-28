@@ -1,10 +1,20 @@
-import express, { Request, Response } from "express";
+import express, { Application, Request, Response } from "express";
 import cors from "cors";
+import { authRoute } from "./modules/auth/auth.route";
 
-const app = express();
+const app: Application = express();
 
-app.use(cors());
+const corsOptions = {
+  origin: ["http://localhost:3000"],
+  optionsSuccessStatus: 200,
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
+app.use(express.text());
+app.use(express.urlencoded({extended: true}));
+
+app.use("/api/v1/auth", authRoute)
 
 app.get("/", (_req: Request, res: Response) => {
   res.status(200).json({
