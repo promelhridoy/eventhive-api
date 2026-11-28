@@ -1,5 +1,5 @@
 import { AppError } from "../../utils/AppError";
-import type { ICreateEventPayload, IEvent } from "./event.interface";
+import type { ICreateEventPayload, IEvent, IEventWithOrganizer } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async (
@@ -18,7 +18,18 @@ const getAllEvents = async (search?: string): Promise<IEvent[]> => {
   return await eventRepository.getAllEvents(search);
 };
 
+const getEventById = async (id: number): Promise<IEventWithOrganizer> => {
+  const event = await eventRepository.getEventById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return event;
+};
+
 export const eventService = {
   createEvent,
   getAllEvents,
+  getEventById,
 };

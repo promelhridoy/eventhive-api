@@ -25,3 +25,13 @@ export interface IEvent extends ICreateEventPayload {
   created_at: Date;
   updated_at: Date;
 }
+
+export interface IEventOrganizer {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface IEventWithOrganizer extends IEvent {
+  organizer: IEventOrganizer;
+}

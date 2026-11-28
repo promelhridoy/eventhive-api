@@ -6,6 +6,12 @@ import { eventController } from "./event.controller";
 
 const router = Router();
 
+//* Public route
+
+router.get("/", eventController.getAllEvents);
+router.get("/:id", eventController.getEventById);
+
+//* Protected Route
 router.post(
   "/",
   auth("organizer"),
@@ -13,6 +19,6 @@ router.post(
   eventController.createEvent
 );
 
-router.get("/", eventController.getAllEvents);
+
 
 export const eventRoutes = router;

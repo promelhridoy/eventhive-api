@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import type { ICreateEventPayload, IEvent } from "./event.interface";
+import type { ICreateEventPayload, IEvent, IEventWithOrganizer } from "./event.interface";
 
 const createEvent = async (
   organizerId: number,
@@ -60,7 +60,39 @@ const getAllEvents = async (search?: string): Promise<IEvent[]> => {
 };
 
 
+const getEventById = async (
+  id: number
+): Promise<IEventWithOrganizer | null> => {
+  const query = `
+    SELECT
+      e.id,
+      e.title,
+      e.description,
+      e.category,
+      e.date,
+      e.location,
+      e.total_seats,
+      e.available_seats,
+      e.price,
+      e.organizer_id,
+      json_build_object(
+        'id', u.id,
+        'name', u.name,
+        'email', u.email
+      ) AS organizer,
+      e.created_at,
+      e.updated_at
+    FROM events e
+    JOIN users u ON e.organizer_id = u.id
+    WHERE e.id = $1;
+  `;
+
+  const result = await pool.query<IEventWithOrganizer>(query, [id]);
+  return result.rows[0] ?? null;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
+  getEventById,
 };
