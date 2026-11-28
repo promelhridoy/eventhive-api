@@ -19,6 +19,17 @@ const signupSchema = z.object({
     .default("attendee"),
 });
 
+const loginSchema = z.object({
+  email: z
+    .string({ error: "Email is required" })
+    .trim()
+    .pipe(z.email("Invalid email format")),
+  password: z
+    .string({ error: "Password is required" })
+    .min(1, "Password is required"),
+});
+
 export const authValidation = {
     signupSchema,
+    loginSchema,
 }
