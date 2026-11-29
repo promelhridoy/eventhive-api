@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import type { ICreateEventPayload, IEvent, IEventWithOrganizer } from "./event.interface";
+import type { ICreateEventPayload, IEvent, IEventWithOrganizer, IUpdateEventPayload } from "./event.interface";
 
 const createEvent = async (
   organizerId: number,
@@ -91,8 +91,44 @@ const getEventById = async (
   return result.rows[0] ?? null;
 };
 
+const findEventById = async (id: number): Promise<IEvent | null> => {
+  const result = await pool.query<IEvent>(
+    "SELECT * FROM events WHERE id = $1",
+    [id]
+  );
+  return result.rows[0] || null;
+};
+
+const updateEvent = async (
+  id: number,
+  payload: IUpdateEventPayload & { available_seats?: number }
+): Promise<IEvent> => {
+  const entries = Object.entries(payload).filter(
+    ([, value]) => value !== undefined
+  );
+
+  const setClause = entries
+    .map(([key], idx) => `${key} = $${idx + 1}`)
+    .join(", ");
+
+  const values = entries.map(([, value]) => value);
+  values.push(id);
+
+  const query = `
+    UPDATE events
+    SET ${setClause}, updated_at = NOW()
+    WHERE id = $${values.length}
+    RETURNING *
+  `;
+
+  const result = await pool.query<IEvent>(query, values);
+  return result.rows[0]!;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
+  findEventById,
+  updateEvent,
 };

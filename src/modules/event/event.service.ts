@@ -1,5 +1,5 @@
 import { AppError } from "../../utils/AppError";
-import type { ICreateEventPayload, IEvent, IEventWithOrganizer } from "./event.interface";
+import type { ICreateEventPayload, IEvent, IEventWithOrganizer, IUpdateEventPayload } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
 const createEvent = async (
@@ -28,8 +28,39 @@ const getEventById = async (id: number): Promise<IEventWithOrganizer> => {
   return event;
 };
 
+const updateEvent = async (
+  id: number,
+  organizerId: number,
+  payload: IUpdateEventPayload
+): Promise<IEvent> => {
+  const event = await eventRepository.findEventById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (event.organizer_id !== organizerId) {
+    throw new AppError(403, "You are not authorized to update this event");
+  }
+
+  if (payload.date && new Date(payload.date) <= new Date()) {
+    throw new AppError(400, "Event date must be in the future");
+  }
+
+  const updatedData: IUpdateEventPayload & { available_seats?: number } = {
+    ...payload,
+  };
+
+  if (payload.total_seats !== undefined) {
+    updatedData.available_seats = payload.total_seats;
+  }
+
+  return await eventRepository.updateEvent(id, updatedData);
+};
+
 export const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
 };
