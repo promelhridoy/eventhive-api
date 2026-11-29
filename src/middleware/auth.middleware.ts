@@ -12,11 +12,14 @@ const auth = (...roles: Array<"attendee" | "organizer">) => {
 
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader) {
       throw new AppError(401, "Unauthorized access!");
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = authHeader.startsWith("Bearer ")
+    ? authHeader.split(" ")[1]
+    : authHeader.trim();
+
     if (!token) {
       throw new AppError(401, "Unauthorized access!");
     }
