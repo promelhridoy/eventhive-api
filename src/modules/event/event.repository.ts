@@ -129,6 +129,17 @@ const deleteEvent = async (id: number): Promise<void> => {
   await pool.query("DELETE FROM events WHERE id = $1", [id]);
 };
 
+const getConfirmedBookedSeats = async (eventId: number): Promise<number> => {
+  const result = await pool.query<{ booked_seats: number }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0)::INT AS booked_seats
+     FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'`,
+    [eventId]
+  );
+
+  return result.rows[0]?.booked_seats ?? 0;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
@@ -136,4 +147,5 @@ export const eventRepository = {
   findEventById,
   updateEvent,
   deleteEvent,
+  getConfirmedBookedSeats,
 };

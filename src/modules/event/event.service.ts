@@ -52,7 +52,15 @@ const updateEvent = async (
   };
 
   if (payload.total_seats !== undefined) {
-    updatedData.available_seats = payload.total_seats;
+    const bookedSeats = await eventRepository.getConfirmedBookedSeats(id);
+
+    if(payload.total_seats < bookedSeats) {
+      throw new AppError(400,
+        `Total seats cannot be less then already booked seats (${bookedSeats})`
+      );
+    }
+
+    updatedData.available_seats = payload.total_seats - bookedSeats;
   }
 
   return await eventRepository.updateEvent(id, updatedData);
@@ -69,6 +77,11 @@ const deleteEvent = async (id: number, organizerId: number): Promise<void> => {
     throw new AppError(403, "You are not authorized to delete this event");
   }
 
+  const bookedSeats = await eventRepository.getConfirmedBookedSeats(id)
+
+  if(bookedSeats > 0) {
+    throw new AppError(400, "Cannot delete an event that has confirmed bookings")
+  }
   await eventRepository.deleteEvent(id);
 };
 
