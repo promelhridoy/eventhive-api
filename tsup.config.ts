@@ -9,6 +9,7 @@ export default defineConfig({
   bundle: true,
   splitting: false,
   sourcemap: true,
+  external: ["pg", "bcrypt", "pg-native"],
   // Add this banner to shim require() for CJS dependencies
   banner: {
     js: `

@@ -7,9 +7,11 @@ initDB();
 
 
 
- app.listen(env.port, () => {
-  console.log(`The Express server is running on the port ${env.port}`);
-});
+ if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+    app.listen(env.port || 5000, () => {
+      console.log(`Server running on port ${env.port || 5000}`);
+    });
+  }
 }
 
 main();
