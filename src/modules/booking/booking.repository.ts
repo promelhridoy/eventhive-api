@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
-import type { IBooking, ICreateBookingPayload } from "./booking.interface";
+import type { IBooking, IBookingWithEvent, ICreateBookingPayload } from "./booking.interface";
 
 const createBooking = async (
   attendeeId: number,
@@ -84,6 +84,31 @@ const createBooking = async (
   }
 };
 
+const getMyBookings = async (attendeeId: number): Promise<IBookingWithEvent[]> => {
+  const query = `
+    SELECT
+      b.id,
+      json_build_object(
+        'id', e.id,
+        'title', e.title,
+        'date', e.date,
+        'location', e.location
+      ) AS event,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      b.created_at
+    FROM bookings b
+    JOIN events e ON b.event_id = e.id
+    WHERE b.attendee_id = $1
+    ORDER BY b.created_at DESC
+  `;
+
+  const result = await pool.query<IBookingWithEvent>(query, [attendeeId]);
+  return result.rows;
+};
+
 export const bookingRepository = {
   createBooking,
+  getMyBookings,
 };

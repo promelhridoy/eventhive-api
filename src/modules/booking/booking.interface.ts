@@ -15,3 +15,17 @@ export interface ICreateBookingPayload {
   event_id: number;
   tickets_booked: number;
 }
+
+export interface IBookingWithEvent {
+  id: number;
+  event: {
+    id: number;
+    title: string;
+    date: Date;
+    location: string;
+  };
+  tickets_booked: number;
+  total_price: string;
+  status: BookingStatus;
+  created_at: Date;
+}
