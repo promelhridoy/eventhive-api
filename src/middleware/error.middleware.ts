@@ -10,12 +10,12 @@ export const globalErrorHandler = (
 ) => {
   let statusCode = 500;
   let message = "Internal server error";
-  let errorDetails: unknown = undefined;
+  let errors: Array<{ field: string; message: string }> | undefined = undefined;
 
   if (err instanceof ZodError) {
     statusCode = 400;
-    message = "Validation failed";
-    errorDetails = err.issues.map((issue) => ({
+    message = "Validation Error";
+    errors = err.issues.map((issue) => ({
       field: issue.path.join("."),
       message: issue.message,
     }));
@@ -30,13 +30,11 @@ export const globalErrorHandler = (
   ) {
     statusCode = 409;
     message = "Duplicate value already exists";
-  } else if (err instanceof Error) {
-    message = err.message;
   }
 
   res.status(statusCode).json({
     success: false,
     message,
-    error: errorDetails,
+    ...(errors ? { errors } : {}),
   });
 };
