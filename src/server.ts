@@ -3,17 +3,15 @@ import env from "./config/env";
 import { initDB } from "./config/db";
 
 const main = async () => {
-initDB();
+  await initDB();
 
+  app.listen(env.port, () => {
+    console.log(`The Express server is running on the port ${env.port}`);
+  });
+};
 
-
- if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
-    app.listen(env.port || 5000, () => {
-      console.log(`Server running on port ${env.port || 5000}`);
-    });
-  }
+if (!process.env.VERCEL) {
+  main();
 }
-
-main();
 
 export default app;
