@@ -58,9 +58,24 @@ const updateEvent = async (
   return await eventRepository.updateEvent(id, updatedData);
 };
 
+const deleteEvent = async (id: number, organizerId: number): Promise<void> => {
+  const event = await eventRepository.findEventById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (event.organizer_id !== organizerId) {
+    throw new AppError(403, "You are not authorized to delete this event");
+  }
+
+  await eventRepository.deleteEvent(id);
+};
+
 export const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
