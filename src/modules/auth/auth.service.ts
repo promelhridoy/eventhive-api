@@ -46,7 +46,7 @@ const loginUser = async (payload: ILoginPayload) => {
 };
 
 const accessToken = jwt.sign(
-  { id: user.id, email: user.email, role: user.role },
+  { id: user.id, role: user.role },
   env.jwt_secret as Secret,
   signOptions
 );
@@ -55,7 +55,12 @@ const accessToken = jwt.sign(
 
   return {
     token: accessToken,
-    user: userWithoutPassword,
+    user: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  },
   };
 };
 
