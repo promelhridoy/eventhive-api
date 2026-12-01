@@ -91,7 +91,7 @@ const getMyBookings = async (attendeeId: number): Promise<IBookingWithEvent[]> =
       json_build_object(
         'id', e.id,
         'title', e.title,
-        'date', to_char(e.date AT TIMESTAMP, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+        'date', e.date,
         'location', e.location
       ) AS event,
       b.tickets_booked,
