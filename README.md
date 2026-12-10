@@ -12,7 +12,7 @@ Built with **Node.js**, **TypeScript (strict mode)**, **Express 5**, and **Postg
 |------|------|
 | **Live API** | [https://eventhive-api-xi.vercel.app](https://eventhive-api-xi.vercel.app) |
 | **GitHub Repository** | [https://github.com/promelhridoy/eventhive-api](https://github.com/promelhridoy/eventhive-api) |
-| **Technical Interview Video** | [Add your Google Drive / YouTube Unlisted link here] |
+| **Technical Interview Video** | [https://drive.google.com/file/d/1a5U0F5cBIDZUrbAf0Ro3QLn78OY-sM70/view?usp=sharing] |
 
 ---
 
